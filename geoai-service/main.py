@@ -14,8 +14,11 @@ Integrates with:
 
 import io
 import base64
+import ipaddress
 import logging
+import socket
 from typing import Optional
+from urllib.parse import urlparse
 
 from fastapi import FastAPI, UploadFile, File, Form
 from fastapi.middleware.cors import CORSMiddleware
@@ -91,6 +94,28 @@ class ChangeRequest(BaseModel):
 
 
 # --- Utility functions ---
+def is_safe_url(url: str) -> bool:
+    """Block SSRF: only public http(s) hosts are allowed."""
+    try:
+        parsed = urlparse(url)
+    except ValueError:
+        return False
+    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+        return False
+    try:
+        host_ip = socket.gethostbyname(parsed.hostname)
+        ip = ipaddress.ip_address(host_ip)
+    except (socket.gaierror, ValueError):
+        return False
+    return not (
+        ip.is_private
+        or ip.is_loopback
+        or ip.is_link_local
+        or ip.is_reserved
+        or ip.is_multicast
+    )
+
+
 def load_image(source: ImageInput):
     if source is None or Image is None:
         return None
@@ -104,6 +129,9 @@ def load_image(source: ImageInput):
     if source.url:
         try:
             import httpx
+            if not is_safe_url(source.url):
+                logger.warning(f"Blocked image URL (SSRF guard): {source.url}")
+                return None
             r = httpx.get(source.url, timeout=30)
             r.raise_for_status()
             return Image.open(io.BytesIO(r.content)).convert("RGB")

@@ -27,6 +27,7 @@ Real-time disaster escape planning and emergency response app with live maps, sh
 5. [Getting Started](#getting-started)
 6. [Project Structure](#project-structure)
 7. [Deployment](#deployment)
+8. [License & Compliance](#license--compliance)
 
 ---
 
@@ -197,3 +198,10 @@ data/            Local module metadata
 ## Deployment
 
 Deployable on Railway (`railway.json`) with the Node backend and the Python GeoAI service bound to `$PORT`. The Next.js server binds to `$PORT` on `0.0.0.0` for health checks, and the `geoai-service` runs as a separate service proxied through the API routes.
+
+## License & Compliance
+
+- **[LICENSE](LICENSE)** — Beacon.ai is released under the [MIT License](LICENSE).
+- **[THIRD_PARTY.md](THIRD_PARTY.md)** — data source attributions, license terms, and per-provider compliance status (NASA GIBS/FIRMS, NWS, USGS, GDACS, OpenStreetMap, OSRM, Iowa Mesonet, Groq, Supabase, Resend).
+- **[PRIVACY_POLICY.md](PRIVACY_POLICY.md)** — draft privacy policy describing what personal data is collected, how it is shared, and where it is stored.
+- **[COMPLIANCE.md](COMPLIANCE.md)** — actionable checklist for licenses, terms of use, data protection, and IP compliance (including the OSRM production requirement).

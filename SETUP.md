@@ -37,14 +37,26 @@ pages/api/shelters.js fetches real emergency shelters from OpenStreetMap
 (Overpass API) around the user's location. No key or mock data needed.
 
 
-4. RUN THE APP
+4. OSRM ROUTING (Production)
+--------------------------------
+By default routes use the public OSRM demo server (router.project-osrm.org),
+which is for testing only and NOT licensed for production/commercial use.
+Before going live, self-host OSRM or use a licensed provider and point the app
+at it:
+
+    OSRM_BASE=https://your-osrm-host.com/route/v1
+
+Add this to .env.local or your platform secrets.
+
+
+5. RUN THE APP
 -------------
 npm install
 npm run dev
 Open http://localhost:3000
 
 
-5. VERIFY EVERYTHING WORKS
+6. VERIFY EVERYTHING WORKS
 ---------------------------
 - Escape Assistant: map loads, shelter markers visible, click "Show route on map"
 - Weather: shows real NWS forecast for your area

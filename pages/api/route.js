@@ -1,6 +1,7 @@
 import { fetchWithTimeout } from "../../lib/api-utils";
 
-const OSRM_BASE = "https://router.project-osrm.org/route/v1";
+const OSRM_BASE =
+  process.env.OSRM_BASE || "https://router.project-osrm.org/route/v1";
 
 export default async function handler(req, res) {
   const { origin, destination, profile = "driving", via } = req.query;

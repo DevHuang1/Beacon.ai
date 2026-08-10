@@ -21,7 +21,7 @@ export default async function handler(req, res) {
     });
 
     const data = await response.json();
-    return res.status(response.status).json({ ...data, geoai: { reachable: true, url: PYTHON_SERVICE } });
+    return res.status(response.status).json({ ...data, geoai: { reachable: true } });
   } catch (err) {
     const diagnosed =
       PYTHON_SERVICE === "http://127.0.0.1:8001"
