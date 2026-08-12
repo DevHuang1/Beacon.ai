@@ -36,7 +36,7 @@ export default function EscapeAssistant() {
   const popupRefs = useRef({});
 
   const radius = shelterService.getDefaultRadius();
-  const { shelters, shelterError, shelterLoading } = useShelters(loc.lat, loc.lon);
+  const { shelters, shelterError, shelterLoading, mutate: retryShelters } = useShelters(loc.lat, loc.lon);
   const { weather, weatherError } = useWeatherNow(loc.lat, loc.lon);
   const { alerts } = useWeatherAlerts(loc.lat, loc.lon);
   const { hotspots } = useHotspots();
@@ -266,7 +266,12 @@ export default function EscapeAssistant() {
                     : "Acquiring GPS location to find nearby shelters..."}
                 </div>
               ) : (shelterError && sorted.length === 0) ? (
-                <div style={{ color: C.textFaint, fontSize: 13, textAlign: "center", padding: 20 }}>{shelterError}</div>
+                <div role="alert" style={{ color: C.textDim, fontSize: 13, textAlign: "center", padding: 20 }}>
+                  <AlertTriangle size={18} color={C.amber} style={{ verticalAlign: -4, marginRight: 6 }} />
+                  <div style={{ color: C.text, fontWeight: 700, marginTop: 8 }}>Shelter data is temporarily unavailable</div>
+                  <div style={{ marginTop: 4 }}>{shelterError}</div>
+                  <Button variant="secondary" onClick={() => retryShelters()} style={{ marginTop: 12 }} ariaLabel="Retry loading nearby shelters">Try again</Button>
+                </div>
               ) : sorted.length === 0 ? (
                 <div style={{ color: C.textFaint, fontSize: 13, textAlign: "center", padding: 20 }}>
                   {userLocation
@@ -347,4 +352,3 @@ export default function EscapeAssistant() {
     </div>
   );
 }
-

@@ -122,10 +122,13 @@ async function osmQueryOverpass(query) {
 
   try {
     const data = await firstSuccess(attempts);
-    if (!data || typeof data.elements === "undefined") return null;
+    if (!data || typeof data.elements === "undefined") {
+      throw new Error("Overpass returned an invalid response");
+    }
     return data;
-  } catch {
-    return null;
+  } catch (err) {
+    // Do not turn an upstream outage into a misleading successful empty list.
+    throw new Error(`Live shelter data is temporarily unavailable: ${err.message}`);
   }
 }
 
@@ -223,7 +226,7 @@ export default async function handler(req, res) {
   const userLon = parseFloat(lon);
   const radiusMiles = Number.isFinite(parseFloat(radius)) ? Math.min(Math.max(parseFloat(radius), 1), 50) : 10;
 
-  if (!userLat || !userLon) {
+  if (!Number.isFinite(userLat) || !Number.isFinite(userLon)) {
     return res.status(400).json({
       success: false,
       error: "Latitude and longitude are required",
@@ -231,7 +234,17 @@ export default async function handler(req, res) {
     });
   }
 
-  const shelters = (await fetchRealOsmShelters(userLat, userLon, radiusMiles)) || [];
+  let shelters;
+  try {
+    shelters = (await fetchRealOsmShelters(userLat, userLon, radiusMiles)) || [];
+  } catch (err) {
+    console.error("Shelter provider request failed", err);
+    return res.status(503).json({
+      success: false,
+      error: "Shelter data is temporarily unavailable. Our map provider is taking too long to respond. Please try again in a moment.",
+      data: { shelters: [], userLocation: { lat: userLat, lon: userLon } },
+    });
+  }
 
   shelters.sort((a, b) => a.distMiles - b.distMiles);
 

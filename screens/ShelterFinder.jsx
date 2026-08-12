@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { PageHeader, Panel, Button } from "../components";
 import MapFrame from "../components/MapFrameWrapper";
-import { Search, Home, MapPin, LocateFixed, ChevronRight, Navigation, CheckCircle2, Route, Sparkles, ShieldCheck, Compass } from "lucide-react";
+import { Search, Home, MapPin, LocateFixed, ChevronRight, Navigation, CheckCircle2, Route, Sparkles, ShieldCheck, Compass, AlertTriangle } from "lucide-react";
 import { C, S, fontBody, fontMono, fontDisplay } from "../lib/theme";
 import ShelterCard from "../components/ShelterCard";
 import EscapeMapContent from "./EscapeMapContent";
@@ -32,7 +32,7 @@ export default function ShelterFinder() {
   const popupRefs = useRef({});
 
   const radiusParam = maxRadius === "All" ? 50 : maxRadius;
-  const { shelters, userLocation, shelterLoading, mutate } = useShelters(loc.lat, loc.lon, radiusParam);
+  const { shelters, userLocation, shelterLoading, shelterError, mutate } = useShelters(loc.lat, loc.lon, radiusParam);
 
   useEffect(() => {
     if (userLocation) {
@@ -277,6 +277,19 @@ export default function ShelterFinder() {
         </Panel>
       )}
 
+      {shelterError && shelters.length === 0 && (
+        <Panel role="alert" style={{ marginBottom: 18, border: `1px solid ${C.amber}88`, background: C.amberDim, padding: "14px 16px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
+          <div style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
+            <AlertTriangle size={20} color={C.amber} style={{ marginTop: 1, flexShrink: 0 }} />
+            <div>
+              <div style={{ color: C.text, fontSize: 14, fontWeight: 800 }}>Shelter data is temporarily unavailable</div>
+              <div style={{ color: C.textDim, fontSize: 13, marginTop: 3 }}>{shelterError}</div>
+            </div>
+          </div>
+          <Button variant="secondary" onClick={() => mutate()} disabled={shelterLoading} ariaLabel="Retry loading shelters">Try again</Button>
+        </Panel>
+      )}
+
       <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1.5fr", gap: 18 }}>
         <div className="scrollbar" style={{
           display: "flex", flexDirection: "column", gap: 12,
@@ -287,7 +300,7 @@ export default function ShelterFinder() {
               Finding shelters nearby...
             </div>
           )}
-          {!shelterLoading && filtered.length === 0 && (
+          {!shelterLoading && !shelterError && filtered.length === 0 && (
             <div style={{ color: C.textFaint, fontSize: 14, padding: 30, textAlign: "center" }}>
               {shelters.length === 0
                 ? "No shelters found near your location. OpenStreetMap may not have data for this area."
@@ -445,4 +458,3 @@ export default function ShelterFinder() {
     </div>
   );
 }
-

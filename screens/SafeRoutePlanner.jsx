@@ -178,6 +178,7 @@ export default function SafeRoutePlanner() {
   const isMobile = useIsMobile();
   const [userCoords, setUserCoords] = useState(null);
   const [shelters, setShelters] = useState([]);
+  const [shelterError, setShelterError] = useState(null);
   const [recommended, setRecommended] = useState(null);
   const [routeGeojson, setRouteGeojson] = useState(null);
   const [routeAlternatives, setRouteAlternatives] = useState([]);
@@ -286,6 +287,7 @@ export default function SafeRoutePlanner() {
 
     const found = shelterRes.status === "fulfilled" && shelterRes.value.success ? shelterRes.value.shelters : [];
     setShelters(found);
+    setShelterError(shelterRes.status === "fulfilled" ? shelterRes.value.error || null : "Shelter data is temporarily unavailable. Please try again.");
 
     const weather = weatherRes.status === "fulfilled" && weatherRes.value?.success ? weatherRes.value.data : null;
     setWeatherData(weather);
@@ -1127,6 +1129,12 @@ export default function SafeRoutePlanner() {
             </div>
             {loading ? (
               <div style={{ fontSize: 12, color: C.textFaint, padding: "8px 0" }}>Finding shelters nearby...</div>
+            ) : shelterError && shelters.length === 0 ? (
+              <div role="alert" style={{ fontSize: 12, color: C.textDim, padding: "8px 0" }}>
+                <div style={{ color: C.text, fontWeight: 700 }}><AlertTriangle size={14} color={C.amber} style={{ verticalAlign: -2, marginRight: 5 }} />Shelter data unavailable</div>
+                <div style={{ marginTop: 4 }}>{shelterError}</div>
+                <Button variant="secondary" onClick={run} disabled={loading} style={{ marginTop: 8, padding: "5px 9px", fontSize: 11 }}>Try again</Button>
+              </div>
             ) : shelters.length === 0 ? (
               <div style={{ fontSize: 12, color: C.textFaint, padding: "8px 0" }}>No shelters found nearby.</div>
             ) : (
