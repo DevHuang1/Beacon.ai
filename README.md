@@ -179,7 +179,7 @@ It degrades gracefully: if optional geospatial libraries (segment-geospatial, to
    ```bash
    npm run dev
    ```
-5. Open http://localhost:3000
+5. The dev server automatically selects a free port when `3000` is in use; open the URL printed in the console (usually http://localhost:3000).
 
 See [SETUP.md](SETUP.md) for detailed setup instructions and an API-key walkthrough.
 
