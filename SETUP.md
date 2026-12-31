@@ -53,7 +53,7 @@ Add this to .env.local or your platform secrets.
 -------------
 npm install
 npm run dev
-Open http://localhost:3000
+If port `3000` is already occupied, the startup script automatically selects the next free port and logs the final URL.
 
 
 6. VERIFY EVERYTHING WORKS
